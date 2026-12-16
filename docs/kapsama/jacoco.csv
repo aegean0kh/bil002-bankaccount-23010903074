@@ -1,6 +1,6 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
 bankaccount-api,tr.edu.sakarya.bil002.service,TransactionService,0,66,0,0,0,14,0,5,0,5
-bankaccount-api,tr.edu.sakarya.bil002.service,AccountService,335,279,35,19,60,61,35,14,10,12
+bankaccount-api,tr.edu.sakarya.bil002.service,AccountService,0,614,6,48,0,121,6,43,0,22
 bankaccount-api,tr.edu.sakarya.bil002.exception,InvalidAccountStateException,0,4,0,0,0,2,0,1,0,1
 bankaccount-api,tr.edu.sakarya.bil002.exception,LimitExceededException,0,4,0,0,0,2,0,1,0,1
 bankaccount-api,tr.edu.sakarya.bil002.exception,GlobalExceptionHandler,124,7,2,0,18,2,10,2,9,2
