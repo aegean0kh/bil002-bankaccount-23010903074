@@ -14,8 +14,7 @@ import tr.edu.sakarya.bil002.model.TransactionType;
 import tr.edu.sakarya.bil002.service.AccountService;
 
 /**
- * ÖRNEK adım tanımları: src/test/resources/features/ornek_senaryo.feature için yazılmıştır.
- * Kendi senaryolarınız için bu sınıfa benzer yeni sınıflar ekleyin.
+ * Para yatirma senaryolari icin adim tanimlari.
  */
 public class ParaYatirmaAdimlari {
 
@@ -28,12 +27,12 @@ public class ParaYatirmaAdimlari {
 
     @Given("aktif bir hesap mevcut ve bakiyesi {int} TL")
     public void aktifBirHesapMevcut(int bakiye) {
-        hesap = accountService.createAccount("Örnek Müşteri", "STANDARD", (double) bakiye);
+        hesap = accountService.createAccount("Ornek Musteri", "STANDARD", (double) bakiye);
     }
 
     @Given("dondurulmuş bir hesap mevcut")
     public void dondurulmusBirHesapMevcut() {
-        hesap = accountService.createAccount("Örnek Müşteri", "STANDARD", 250.0);
+        hesap = accountService.createAccount("Ornek Musteri", "STANDARD", 250.0);
         accountService.freezeAccount(hesap.getAccountNumber());
     }
 
@@ -63,12 +62,12 @@ public class ParaYatirmaAdimlari {
         TransactionType beklenenTip = TransactionType.valueOf(tip);
         boolean varMi = accountService.getTransactionHistory(hesap.getAccountNumber()).stream()
                 .anyMatch(t -> t.getType() == beklenenTip);
-        assertTrue(varMi, "İşlem geçmişinde " + tip + " kaydı bulunamadı");
+        assertTrue(varMi, "Islem gecmisinde " + tip + " kaydi bulunamadi");
     }
 
     @Then("işlem reddedilmeli")
     public void islemReddedilmeli() {
-        assertNotNull(yakalananHata, "İşlemin reddedilmesi bekleniyordu ama başarılı oldu");
+        assertNotNull(yakalananHata, "Islemin reddedilmesi bekleniyordu ama basarili oldu");
     }
 
     @Then("bakiye değişmemeli")
