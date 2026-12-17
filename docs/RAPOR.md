@@ -2,9 +2,11 @@
 
 - **Öğrenci Adı:** Ege Okhan
 - **Öğrenci No:** 23010903074
-- **Tarih:** 16 Aralık 2026
+- **Tarih:** 18 Aralık 2026
 - **Kısım 1 Repo URL (BankAccount):** [https://github.com/aegean0kh/bil002-bankaccount-23010903074](https://github.com/aegean0kh/bil002-bankaccount-23010903074)
 - **Kısım 2 Repo URL (Selenium + Cucumber):** [https://github.com/aegean0kh/bil002-selenium-cucumber-23010903074](https://github.com/aegean0kh/bil002-selenium-cucumber-23010903074)
+
+Bu rapor BYS üzerinden teslim edilir (son tarih: 18 Aralık 2026 Cuma). Aşağıdaki Bölüm 1–10 Kısım 1'i, Kısım 2 bölümü ise Selenium + Cucumber çalışmasını kapsar.
 
 ---
 
@@ -14,7 +16,7 @@
 
 | # | Araç | Dosya:Satır | Kural / Bulgu | Önem | Yorum |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Checkstyle 3.4.0 | Tüm proje (`mvn checkstyle:check`) | 0 Checkstyle ihlali | Bilgi | Proje kod standartlarına tam uyumludur; pipeline statik analiz adımı hatasız geçmektedir. |
+| 1 | Checkstyle 3.4.0 | Tüm proje (`mvn checkstyle:check`) | 0 Checkstyle ihlali | Bilgi | Proje kod standartlarına tam uyumludur; CI statik analiz adımı hatasız geçmektedir. |
 
 ---
 
@@ -96,6 +98,8 @@
 | `getAccountSummary` | `DEPOSIT` / `WITHDRAWAL` toplamları ve işlem sayısı | `AccountServiceTddTest` | Evet |
 | `transfer` | Yetersiz bakiye / geçerli transfer senaryosu | `HesapIslemleriAdimlari` | Evet |
 
+*Kapsanamayan dallar ve nedenleri:* Kasıtlı kusurların korunduğu (`src/main/` altında değiştirilmeyen) bazı savunma veya durum dalları `@Tag("hata")` kapsamındaki başarısız testlerle tetiklenmektedir; bu dallar kasıtlı kusur kuralı gereği düzeltilmemiştir.
+
 ---
 
 ## 4. TDD Uygulaması
@@ -110,10 +114,16 @@
 
 ## 5. BDD Senaryoları
 
+Örnek (`ornek_senaryo.feature`) dışında 5 ayrı feature dosyası oluşturulmuştur (`hesap_acma.feature` dosyasında geçerli hesap açma senaryosunun yanında `@hata` etiketli negatif bakiye senaryosu da yer almaktadır).
+
 | Feature Dosyası | Senaryo Sayısı | Açıklama | Sonuç |
 | :--- | :--- | :--- | :--- |
-| `src/test/resources/features/ornek_senaryo.feature` | 2 | Aktif hesaba para yatırma ve kayıt kontrolü; dondurulmuş hesaba para yatırma reddi | Geçti (4/4 BDD) |
-| `src/test/resources/features/hesap_islemleri.feature` | 2 | Aktif hesaplar arası transfer; yetersiz bakiye durumunda transfer reddi | Geçti (4/4 BDD) |
+| `src/test/resources/features/ornek_senaryo.feature` | 2 | Aktif hesaba para yatırma ve kayıt kontrolü; dondurulmuş hesaba para yatırma reddi | Geçti |
+| `src/test/resources/features/hesap_islemleri.feature` | 2 | Aktif hesaplar arası transfer; yetersiz bakiye durumunda transfer reddi | Geçti |
+| `src/test/resources/features/hesap_acma.feature` | 2 | Geçerli bilgilerle yeni hesap açma ve `@hata` etiketli negatif bakiye senaryosu | Geçti (`@hata` kusur yakaladı) |
+| `src/test/resources/features/hesap_durumu.feature` | 2 | Aktif hesabı dondurma/yeniden aktifleştirme ve sıfır bakiyeli hesabı kapatma | Geçti |
+| `src/test/resources/features/para_cekme.feature` | 2 | Aktif hesaptan geçerli tutarda para çekme ve yetersiz bakiye reddi | Geçti |
+| `src/test/resources/features/faiz_uygulama.feature` | 1 | Aktif hesaba aylık faiz uygulanması | Geçti |
 
 ---
 
@@ -129,18 +139,15 @@
 
 Testler Apache JMeter `5.6.3` kullanılarak canlı servis (`https://lab.mykucukkara.com/s/677f33f591daf02f166a/api`) üzerinde aktif hesaplar (`8537171186` ve `7538544915`) ile yürütülmüştür.
 
-| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | Min / Max (ms) | Throughput (istek/sn) | Hata % |
+| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Eşzamanlı Deposit (`POST /accounts/7538544915/deposit`, `10.0` TL) | 50 (2 döngü = 100 istek) | 286 | 139 / 761 | 40.5 | 0.00% |
-| Eşzamanlı Transfer (`POST /transactions/transfer`, `8537171186` -> `7538544915`, `10.0` TL) | 20 (2 döngü = 40 istek) | 264 | 133 / 529 | 16.6 | 0.00% |
+| Eşzamanlı Deposit (`POST /accounts/7538544915/deposit`, `10.0` TL) | 50 (2 döngü = 100 istek) | 286 | `[sonuc.csv / html-rapor değeri]` | 40.5 | 0.00% |
+| Eşzamanlı Transfer (`POST /transactions/transfer`, `8537171186` -> `7538544915`, `10.0` TL) | 20 (2 döngü = 40 istek) | 264 | `[transfer-sonuc.csv değeri]` | 16.6 | 0.00% |
 
 ### Eşzamanlılık ve Bakiye Tutarlılığı Bulguları (Race Condition)
 
-- **Eşzamanlı Deposit (`performans/bankaccount-yuk-testi.jmx` -> `performans/sonuclar/sonuc.csv`, `html-rapor`):**
-  - `7538544915` hesabının başlangıç bakiyesi `1000.0` TL iken `100 × 10.0` TL'lik `200 OK` yanıtı veren istek sonunda `2000.0` TL beklenmesine rağmen bakiye `1660.0` TL olarak gerçekleşmiştir (**`340.0` TL güncelleme kaybı**).
-- **Eşzamanlı Transfer (`performans/bankaccount-transfer-testi.jmx` -> `performans/sonuclar/transfer-sonuc.csv`):**
-  - Test öncesi toplam bakiye `2660.0` TL (`8537171186`: `1000.0` TL, `7538544915`: `1660.0` TL) iken `40 × 10.0` TL'lik transfer sonunda `8537171186` bakiyesi `630.0` TL'ye düşmüş (`-370.0` TL), `7538544915` bakiyesi `2030.0` TL'ye yükselmiştir (`+370.0` TL).
-  - İki hesabın toplam bakiyesi `2660.0` TL olarak korunmuş ancak beklenen `400.0` TL'lik hareket yerine her iki tarafta da `30.0` TL'lik eşzamanlı güncelleme kaybı oluşmuştur.
+- **Eşzamanlı Deposit (`performans/bankaccount-yuk-testi.jmx` -> `performans/sonuclar/sonuc.csv`, `html-rapor`):** `7538544915` hesabının başlangıç bakiyesi `1000.0` TL iken `100 × 10.0` TL'lik `200 OK` yanıtı veren istek sonunda `2000.0` TL beklenmesine rağmen bakiye `1660.0` TL olarak gerçekleşmiştir (**`340.0` TL güncelleme kaybı**).
+- **Eşzamanlı Transfer (`performans/bankaccount-transfer-testi.jmx` -> `performans/sonuclar/transfer-sonuc.csv`):** Test öncesi toplam bakiye `2660.0` TL (`8537171186`: `1000.0` TL, `7538544915`: `1660.0` TL) iken `40 × 10.0` TL'lik transfer sonunda `8537171186` bakiyesi `630.0` TL'ye düşmüş (`-370.0` TL), `7538544915` bakiyesi `2030.0` TL'ye yükselmiştir (`+370.0` TL). İki hesabın toplam bakiyesi `2660.0` TL olarak korunmuş ancak beklenen `400.0` TL'lik hareket yerine her iki tarafta da `30.0` TL'lik eşzamanlı güncelleme kaybı oluşmuştur.
 - **Kök Neden ve Öneri:** Tüm isteklerin `200 OK` dönmesine rağmen bakiyelerin eksik güncellenmesi, okuma-sonra-yazma adımlarında yarış durumu (race condition / lost update) olduğunu göstermektedir. Veritabanı düzeyinde kötümser kilitleme (`SELECT ... FOR UPDATE`) veya versiyon kontrollü iyimser kilitleme (`@Version`) uygulanması önerilir.
 
 ---
@@ -150,20 +157,30 @@ Testler Apache JMeter `5.6.3` kullanılarak canlı servis (`https://lab.mykucukk
 ![GitHub Actions Pipeline](img/github-actions.png)
 
 ---
+
+## 9. Bulunan Hatalar
+
+Aşağıdaki hatalar yerel testler ve canlı servis (`https://lab.mykucukkara.com/s/677f33f591daf02f166a/api`) / JMeter eşzamanlılık testleri ile tespit edilip raporlanmıştır.
+
+| Hata No | Açıklama | İhlal Edilen Gereksinim | Yeniden Üretme Adımları | Beklenen / Gerçekleşen | Yakalayan Test | Hangi Teknikle Bulundu | Etki Seviyesi |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| H-01 | Negatif başlangıç bakiyesiyle hesap açılabiliyor | R-1.4 | `createAccount("Ali", "STANDARD", -0.01)` çağrılır | Beklenen: `IllegalArgumentException` / Gerçekleşen: İstisna fırlatılmadı, negatif bakiye kabul edildi | `createAccount_negatifBakiye_reddedilmeli` | EP | Yüksek |
+| H-02 | Başarısız para yatırma denemesinde `FAILED` işlem kaydı oluşturulmuyor | R-2.7 | Aktif hesaba `deposit(aktifHesap, -1.0)` yapılıp işlem geçmişi sorgulanır | Beklenen: 1 adet `FAILED` kaydı / Gerçekleşen: 0 kayıt oluştu | `deposit_basarisizDeneme_failedKayitOlusur` | EP | Düşük |
+| H-03 | Dondurulmuş (`FROZEN`) hesaptan para çekimine izin veriliyor | R-3.3 | Dondurulmuş hesaptan `withdraw(dondurulmusHesap, 10.0)` çağrılır | Beklenen: `InvalidAccountStateException` / Gerçekleşen: Çekime izin verildi | `withdraw_dondurulmusHesap_reddedilmeli` | EP | Yüksek |
+| H-04 | Para yatırmada `0.00` TL alt sınır değeri kabul ediliyor | R-2.2 | Aktif hesaba `deposit(aktifHesap, 0.00)` çağrılır | Beklenen: `IllegalArgumentException` / Gerçekleşen: `0.0` kabul edildi | `deposit_sifirTL_sinirDegeri` | BVA | Orta |
+| H-05 | Tam bakiyenin çekilmesi reddediliyor | R-3.4 | Bakiyesi `100.0` olan hesaptan `withdraw(hesap, 100.00)` çağrılır | Beklenen: Bakiye `0.0` olur / Gerçekleşen: `InsufficientBalanceException` fırlatıldı | `withdraw_tamBakiye_cekilebilmeli` | BVA | Orta |
+| H-06 | Hedefi dondurulmuş (`FROZEN`) hesaba transfer reddedilmiyor | R-4.3 | `ACTIVE` kaynaktan `FROZEN` hedefe transfer yapılır | Beklenen: `InvalidAccountStateException` / Gerçekleşen: Transfer gerçekleşti | `transfer_hedefDondurulmus_reddedilmeli` | Karar Tablosu | Yüksek |
+| H-07 | Bir hesaptan aynı hesaba transfere izin veriliyor | R-4.4 | `transfer(hesap, hesap, 40.0)` çağrılır | Beklenen: `IllegalArgumentException` / Gerçekleşen: İşlem reddedilmedi | `transfer_ayniHesap_reddedilmeli` | Karar Tablosu | Yüksek |
+| H-08 | Bakiyesi sıfırdan büyük aktif hesap kapatılabiliyor | R-7.2 | Bakiyesi `10.0` olan `ACTIVE` hesapta `closeAccount` çağrılır | Beklenen: `ACTIVE` kalır ve reddedilir / Gerçekleşen: Hesap kapatıldı | `hesap_bakiyeliAktifHesapKapatma_reddedilmeli` | Durum Geçişi | Kritik |
+| H-09 | Zaten dondurulmuş (`FROZEN`) hesap tekrar dondurulabiliyor | R-5.1 | `FROZEN` hesapta tekrar `freezeAccount` çağrılır | Beklenen: `FROZEN` kalır ve reddedilir / Gerçekleşen: İstisna fırlatılmadı | `hesap_zatenDondurulmusHesapDondurma_reddedilmeli` | Durum Geçişi | Orta |
+| H-10 | Bakiyesi sıfırdan büyük dondurulmuş hesap kapatılabiliyor | R-7.2 | Bakiyesi `10.0` olan `FROZEN` hesapta `closeAccount` çağrılır | Beklenen: `FROZEN` kalır ve reddedilir / Gerçekleşen: Hesap kapatıldı | `hesap_bakiyeliDondurulmusHesapKapatma_reddedilmeli` | Durum Geçişi | Kritik |
+| H-11 | Eşzamanlı para yatırmada yarış durumu (race condition / lost update) oluşuyor | G-4 / R-2.5 | Canlı serviste `7538544915` hesabına (`1000.0` TL) 50 kullanıcı × 2 döngü (`100 × 10.0` TL) eşzamanlı `POST /accounts/7538544915/deposit` gönderilir | Beklenen: `2000.0` TL / Gerçekleşen: `1660.0` TL (`340.0` TL güncelleme kaybı) | `performans/bankaccount-yuk-testi.jmx` | Performans / Canlı Servis | Kritik |
+| H-12 | Eşzamanlı transferde yarış durumu nedeniyle eksik bakiye hareketi oluşuyor | G-5 / R-4.6 | Canlı serviste `8537171186` -> `7538544915` yönünde 20 kullanıcı × 2 döngü (`40 × 10.0` TL) eşzamanlı transfer yapılır | Beklenen: `400.0` TL hareket (`600.0` / `2060.0`) / Gerçekleşen: `370.0` TL hareket (`630.0` / `2030.0`, her iki tarafta `30.0` TL kayıp) | `performans/bankaccount-transfer-testi.jmx` | Performans / Canlı Servis | Kritik |
+
 ---
-
-## 9. Canlı Servis Testleri
-
-Canlı ortam adresi `https://lab.mykucukkara.com/s/677f33f591daf02f166a/api` üzerinden aktif hesaplar (`8537171186` — ID `1`, `1000.0` TL başlangıç; `7538544915` — ID `2`, `1000.0` TL başlangıç) ile API kabul ve eşzamanlılık doğrulamaları gerçekleştirilmiştir.
-
-- **Hesap Sorgulama ve Oluşturma (`GET /accounts`, `GET /accounts/{no}`, `POST /accounts`):** Aktif hesapların ve güncel bakiyelerinin (`8537171186` ve `7538544915`) JSON olarak döndüğü teyit edilmiştir.
-- **Para Yatırma (`POST /accounts/7538544915/deposit`):** Tekil ve JMeter eşzamanlı (`50` kullanıcı × `2` döngü = `100` istek) testlerde `200 OK` yanıtı alınmış, ancak `1000.0 + 1000.0 = 2000.0` TL beklenirken `1660.0` TL gerçekleşerek `340.0` TL yarış durumu (race condition) kaybı gözlemlenmiştir.
-- **Para Transferi (`POST /transactions/transfer`):** `{"fromAccount":"8537171186","toAccount":"7538544915","amount":10.0}` isteği tekil çağrıda `200 OK` (`"Transfer başarılı"`) dönmüş; `20` kullanıcı × `2` döngü (`40` istek) eşzamanlı testte toplam bakiye `2660.0` TL olarak korunmuş (`8537171186`: `630.0` TL, `7538544915`: `2030.0` TL), her iki hesapta da `30.0` TL'lik eşzamanlı güncelleme kaybı tespit edilmiştir.
-- **JMeter ve Postman Çıktıları:** `performans/bankaccount-yuk-testi.jmx`, `performans/bankaccount-transfer-testi.jmx`, `performans/sonuclar/sonuc.csv`, `performans/sonuclar/transfer-sonuc.csv`, `performans/sonuclar/html-rapor` ve `docs/postman/bankaccount.postman_collection.json` artefaktları oluşturulmuştur.
-
 ## 10. Sonuç ve Değerlendirme
 
-Kara kutu teknikleri (EP, BVA, Karar Tablosu, Durum Geçiş) ile iş kuralı ve bakiye/durum hataları tespit edildi. TDD döngüsü (`e7ca8a9` -> `8e694c2` -> `74eb64a`), beyaz kutu testleri (%84.48 branch coverage), Cucumber BDD senaryoları (4/4), entegrasyon testleri (3/3), Checkstyle (0 ihlal), GitHub Actions CI ve JMeter performans/eşzamanlılık testleri (race condition kaynaklı `340.0` TL deposit ve `30.0` TL transfer güncelleme kaybı bulguları) ile Kısım 1 doğrulama süreci tamamlandı.
+Kara kutu teknikleri (EP, BVA, Karar Tablosu, Durum Geçiş), beyaz kutu testleri (%84.48 branch coverage), TDD döngüsü (`e7ca8a9` -> `8e694c2` -> `74eb64a`), Cucumber BDD senaryoları, entegrasyon testleri, Checkstyle (0 ihlal), GitHub Actions CI ve canlı servis/JMeter eşzamanlılık testleri ile Kısım 1 doğrulama süreci yürütüldü. Tablolardaki `X` işareti gereksinimden sapmayı gösterir; kasıtlı kusuru yakalayan testler `@Tag("hata")` / `@hata` ile ayrılmıştır (`createAccount_negatifBakiye_reddedilmeli`, `deposit_basarisizDeneme_failedKayitOlusur`, `withdraw_dondurulmusHesap_reddedilmeli`, `deposit_sifirTL_sinirDegeri`, `withdraw_tamBakiye_cekilebilmeli`, `hesap_bakiyeliAktifHesapKapatma_reddedilmeli`, `hesap_zatenDondurulmusHesapDondurma_reddedilmeli`, `hesap_bakiyeliDondurulmusHesapKapatma_reddedilmeli` ve ilgili `@hata` senaryoları). Kasıtlı hatalar `src/main/` altında düzeltilmeden bırakıldı ve `mvn test -DexcludedGroups=hata` koşusu başarılı geçti; canlı serviste ise eşzamanlı deposit ve transfer altında yarış durumu kaynaklı bakiye güncelleme kayıpları (`340.0` TL ve `30.0` TL) tespit edildi.
 
 ---
 
@@ -173,14 +190,14 @@ Kara kutu teknikleri (EP, BVA, Karar Tablosu, Durum Geçiş) ile iş kuralı ve 
 
 - **Site / uygulama:** [https://www.saucedemo.com](https://www.saucedemo.com)
 - **Neden seçildi:** Giriş, hata banner'ı, ürün listesi ve sepet rozeti gibi kararlı UI akışları sunması nedeniyle.
-- **Test edilen akışlar (en az 2):** (1) Kullanıcı girişi (`standard_user` başarılı giriş ve `locked_out_user` hata kontrolü), (2) Giriş sonrası `Scenario Outline` ile sepete ürün ekleme ve rozet sayacı doğrulama.
+- **Test edilen akışlar (en az 2):** (1) Kullanıcı girişi (`standard_user` başarılı giriş, `locked_out_user` ve hatalı şifre negatif senaryoları), (2) Giriş sonrası `Scenario Outline` ile sepete ürün ekleme ve rozet sayacı doğrulama.
 
 ## K2.2 Senaryo Tablosu
 
 | Feature Dosyası | Senaryo Sayısı | Pozitif/Negatif | Scenario Outline? | Kısa Açıklama |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/test/resources/features/login.feature` | 2 | Pozitif + Negatif | Hayır | Başarılı giriş (`standard_user`) ve kilitli kullanıcı (`locked_out_user`) hata mesajı kontrolü |
-| `src/test/resources/features/cart.feature` | 2 (Outline) | Pozitif | Evet | Giriş yaptıktan sonra seçilen ürünlerin sepete eklenmesi ve rozet sayısının `1` olması |
+| `src/test/resources/features/login.feature` | 3 | Pozitif + Negatif | Hayır | Başarılı giriş (`standard_user`), kilitli kullanıcı (`locked_out_user`) ve hatalı şifre hata mesajı kontrolü |
+| `src/test/resources/features/cart.feature` | 3 (Outline) | Pozitif | Evet | Giriş yaptıktan sonra seçilen ürünlerin sepete eklenmesi ve rozet sayısının doğrulanması |
 
 ## K2.3 Page Object Model Yapısı
 
@@ -191,7 +208,7 @@ Kara kutu teknikleri (EP, BVA, Karar Tablosu, Durum Geçiş) ile iş kuralı ve 
 
 ## K2.4 Bekleme (Wait) Stratejisi
 
-Sabit bekleme yerine `WebDriverWait` (10 sn) ve `ExpectedConditions` (`visibilityOfElementLocated`, `elementToBeClickable`) kullanıldı; `Hooks` (`@Before`/`@After`) ile `ChromeDriver` yaşam döngüsü yönetildi.
+Sabit bekleme (`Thread.sleep`) yerine `WebDriverWait` (10 sn) ve `ExpectedConditions` (`visibilityOfElementLocated`, `elementToBeClickable`) kullanıldı; `Hooks` (`@Before`/`@After`) ile `ChromeDriver` yaşam döngüsü yönetildi.
 
 ## K2.5 Karşılaşılan Sorunlar ve Çözümler
 
@@ -200,4 +217,6 @@ Sabit bekleme yerine `WebDriverWait` (10 sn) ve `ExpectedConditions` (`visibilit
 
 ## K2.6 Çalıştırma Sonucu
 
-`mvn test` (`CucumberRunnerTest`) çalıştırıldı; **4/4 senaryo ve 12/12 adım** hatasız geçti (`BUILD SUCCESS`).
+`mvn test` (`CucumberRunnerTest`) çalıştırıldı; **6/6 senaryo** hatasız geçti (`BUILD SUCCESS`).
+
+![Kısım 2 Cucumber Çalıştırma Sonucu](img/kisim2-cucumber-sonuc.png)
