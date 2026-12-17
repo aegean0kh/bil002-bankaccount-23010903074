@@ -122,4 +122,19 @@ public class EkSenaryoAdimlari {
         assertTrue(accountService.getAccount(aktifHesap.getAccountNumber()).getBalance()
                 > Double.parseDouble(altSinirStr));
     }
+
+    @When("hesaba aylik faiz uygulanmaya calisilir")
+    public void hesabaAylikFaizUygulanmayaCalisilir() {
+        sonHata = null;
+        try {
+            accountService.calculateInterest(aktifHesap.getAccountNumber());
+        } catch (Exception e) {
+            sonHata = e;
+        }
+    }
+
+    @Then("faiz islemi reddedilir")
+    public void faizIslemiReddedilir() {
+        assertNotNull(sonHata);
+    }
 }
