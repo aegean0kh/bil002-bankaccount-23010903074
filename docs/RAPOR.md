@@ -127,9 +127,21 @@
 
 ## 7. Performans Testi Sonuçları
 
-| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
+Testler Apache JMeter `5.6.3` kullanılarak canlı servis (`https://lab.mykucukkara.com/s/677f33f591daf02f166a/api`) üzerinde aktif hesaplar (`8537171186` ve `7538544915`) ile yürütülmüştür.
+
+| Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | Min / Max (ms) | Throughput (istek/sn) | Hata % |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| JMeter yük testi (.jmx senaryosu eklenmedi) | - | - | - | - | - |
+| Eşzamanlı Deposit (`POST /accounts/7538544915/deposit`, `10.0` TL) | 50 (2 döngü = 100 istek) | 286 | 139 / 761 | 40.5 | 0.00% |
+| Eşzamanlı Transfer (`POST /transactions/transfer`, `8537171186` -> `7538544915`, `10.0` TL) | 20 (2 döngü = 40 istek) | 264 | 133 / 529 | 16.6 | 0.00% |
+
+### Eşzamanlılık ve Bakiye Tutarlılığı Bulguları (Race Condition)
+
+- **Eşzamanlı Deposit (`performans/bankaccount-yuk-testi.jmx` -> `performans/sonuclar/sonuc.csv`, `html-rapor`):**
+  - `7538544915` hesabının başlangıç bakiyesi `1000.0` TL iken `100 × 10.0` TL'lik `200 OK` yanıtı veren istek sonunda `2000.0` TL beklenmesine rağmen bakiye `1660.0` TL olarak gerçekleşmiştir (**`340.0` TL güncelleme kaybı**).
+- **Eşzamanlı Transfer (`performans/bankaccount-transfer-testi.jmx` -> `performans/sonuclar/transfer-sonuc.csv`):**
+  - Test öncesi toplam bakiye `2660.0` TL (`8537171186`: `1000.0` TL, `7538544915`: `1660.0` TL) iken `40 × 10.0` TL'lik transfer sonunda `8537171186` bakiyesi `630.0` TL'ye düşmüş (`-370.0` TL), `7538544915` bakiyesi `2030.0` TL'ye yükselmiştir (`+370.0` TL).
+  - İki hesabın toplam bakiyesi `2660.0` TL olarak korunmuş ancak beklenen `400.0` TL'lik hareket yerine her iki tarafta da `30.0` TL'lik eşzamanlı güncelleme kaybı oluşmuştur.
+- **Kök Neden ve Öneri:** Tüm isteklerin `200 OK` dönmesine rağmen bakiyelerin eksik güncellenmesi, okuma-sonra-yazma adımlarında yarış durumu (race condition / lost update) olduğunu göstermektedir. Veritabanı düzeyinde kötümser kilitleme (`SELECT ... FOR UPDATE`) veya versiyon kontrollü iyimser kilitleme (`@Version`) uygulanması önerilir.
 
 ---
 
@@ -141,7 +153,7 @@
 
 ## 10. Sonuç ve Değerlendirme
 
-Kara kutu teknikleri (EP, BVA, Karar Tablosu, Durum Geçiş) ile iş kuralı ve bakiye/durum hataları tespit edildi. TDD döngüsü (`e7ca8a9` -> `8e694c2` -> `74eb64a`), beyaz kutu testleri (%84.48 branch coverage), Cucumber BDD senaryoları (4/4), entegrasyon testleri (3/3), Checkstyle (0 ihlal) ve GitHub Actions CI ile Kısım 1 doğrulama süreci tamamlandı.
+Kara kutu teknikleri (EP, BVA, Karar Tablosu, Durum Geçiş) ile iş kuralı ve bakiye/durum hataları tespit edildi. TDD döngüsü (`e7ca8a9` -> `8e694c2` -> `74eb64a`), beyaz kutu testleri (%84.48 branch coverage), Cucumber BDD senaryoları (4/4), entegrasyon testleri (3/3), Checkstyle (0 ihlal), GitHub Actions CI ve JMeter performans/eşzamanlılık testleri (race condition kaynaklı `340.0` TL deposit ve `30.0` TL transfer güncelleme kaybı bulguları) ile Kısım 1 doğrulama süreci tamamlandı.
 
 ---
 

@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 100,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 286.0699999999999,
+    "medianResTime" : 281.5,
+    "minResTime" : 139.0,
+    "maxResTime" : 761.0,
+    "pct1ResTime" : 501.8000000000002,
+    "pct2ResTime" : 657.0999999999996,
+    "pct3ResTime" : 760.99,
+    "throughput" : 41.87604690117253,
+    "receivedKBytesPerSec" : 36.72210335531826,
+    "sentKBytesPerSec" : 8.874123220268007
+  },
+  "POST Deposit 10 TL" : {
+    "transaction" : "POST Deposit 10 TL",
+    "sampleCount" : 100,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 286.0699999999999,
+    "medianResTime" : 281.5,
+    "minResTime" : 139.0,
+    "maxResTime" : 761.0,
+    "pct1ResTime" : 501.8000000000002,
+    "pct2ResTime" : 657.0999999999996,
+    "pct3ResTime" : 760.99,
+    "throughput" : 41.87604690117253,
+    "receivedKBytesPerSec" : 36.72210335531826,
+    "sentKBytesPerSec" : 8.874123220268007
+  }
+}
