@@ -45,7 +45,7 @@
           <stringProp name="HTTPSampler.domain">lab.mykucukkara.com</stringProp>
           <stringProp name="HTTPSampler.port">443</stringProp>
           <stringProp name="HTTPSampler.protocol">https</stringProp>
-          <stringProp name="HTTPSampler.path">/s/677f33f591daf02f166a/api/transactions/transfer</stringProp>
+          <stringProp name="HTTPSampler.path">/s/${TOKEN}/api/transactions/transfer</stringProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>

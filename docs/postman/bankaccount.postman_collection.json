@@ -4,329 +4,379 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080",
-      "type": "string"
-    },
-    {
-      "key": "hesapNo",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "aliciHesapNo",
-      "value": "",
-      "type": "string"
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "hesapNo", "value": "", "type": "string" },
+    { "key": "aliciHesapNo", "value": "", "type": "string" },
+    { "key": "sifirHesapNo", "value": "", "type": "string" }
   ],
   "item": [
     {
-      "name": "1. Hesap Ac (Create Account)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test(\"Status 201 veya 200\", function () {",
-              "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});",
-              "const json = pm.response.json();",
-              "if (json && json.accountNumber) {",
-              "  pm.environment.set(\"hesapNo\", json.accountNumber);",
-              "  pm.collectionVariables.set(\"hesapNo\", json.accountNumber);",
-              "}"
-            ],
-            "type": "text/javascript"
-          }
+      "name": "1. Hesap Ac (Gonderen - STANDARD)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('201 Created donmeli', function () { pm.response.to.have.status(201); });",
+            "const r = pm.response.json();",
+            "pm.test('Hesap ACTIVE ve 10 haneli olmali', function () {",
+            "  pm.expect(r.status).to.eql('ACTIVE');",
+            "  pm.expect(r.accountNumber).to.match(/^[1-9][0-9]{9}$/);",
+            "  pm.expect(r.balance).to.eql(1000);",
+            "});",
+            "pm.environment.set('hesapNo', r.accountNumber);",
+            "pm.collectionVariables.set('hesapNo', r.accountNumber);"
+          ]
         }
-      ],
+      }],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"ownerName\": \"Ege Okhan\",\n  \"accountType\": \"STANDARD\",\n  \"initialBalance\": 1000.0\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts"
-          ]
-        }
+        "body": { "mode": "raw", "raw": "{\"ownerName\":\"Ege Okhan\",\"accountType\":\"STANDARD\",\"initialBalance\":1000.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": ["{{baseUrl}}"], "path": ["api", "accounts"] }
       }
     },
     {
-      "name": "2. Tum Hesaplari Listele",
+      "name": "2. Alici Hesap Ac (PREMIUM)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('201 Created donmeli', function () { pm.response.to.have.status(201); });",
+            "const r = pm.response.json();",
+            "pm.environment.set('aliciHesapNo', r.accountNumber);",
+            "pm.collectionVariables.set('aliciHesapNo', r.accountNumber);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"ownerName\":\"Alici Kullanici\",\"accountType\":\"PREMIUM\",\"initialBalance\":500.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": ["{{baseUrl}}"], "path": ["api", "accounts"] }
+      }
+    },
+    {
+      "name": "3. Tum Hesaplari Listele",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve liste donmeli', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json()).to.be.an('array');",
+            "});"
+          ]
+        }
+      }],
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts"
-          ]
-        }
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": ["{{baseUrl}}"], "path": ["api", "accounts"] }
       }
     },
     {
-      "name": "3. Hesap Detayi Getir",
+      "name": "4. Hesap Detayi Getir",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve hesap numarasi eslesmeli', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().accountNumber).to.eql(pm.collectionVariables.get('hesapNo'));",
+            "});"
+          ]
+        }
+      }],
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}"
-          ]
-        }
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}"] }
       }
     },
     {
-      "name": "4. Para Yatir (Deposit)",
+      "name": "5. Para Yatir (Deposit)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve bakiye 1250 olmali', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().balance).to.eql(1250);",
+            "});"
+          ]
+        }
+      }],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"amount\": 250.0\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "deposit"
-          ]
-        }
+        "body": { "mode": "raw", "raw": "{\"amount\":250.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "deposit"] }
       }
     },
     {
-      "name": "5. Para Cek (Withdraw)",
+      "name": "6. Para Cek (Withdraw)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve bakiye 1100 olmali', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().balance).to.eql(1100);",
+            "});"
+          ]
+        }
+      }],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"amount\": 150.0\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/withdraw",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "withdraw"
-          ]
-        }
+        "body": { "mode": "raw", "raw": "{\"amount\":150.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/withdraw", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "withdraw"] }
       }
     },
     {
-      "name": "6. Hesabi Dondur (Freeze)",
+      "name": "7. Hesaplar Arasi Transfer",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve transfer basarili donmeli', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().amount).to.eql(100);",
+            "});"
+          ]
+        }
+      }],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
         ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/freeze",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "freeze"
-          ]
-        }
-      }
-    },
-    {
-      "name": "7. Dondurmayi Kaldir (Unfreeze)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/unfreeze",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "unfreeze"
-          ]
-        }
+        "body": { "mode": "raw", "raw": "{\"fromAccount\":\"{{hesapNo}}\",\"toAccount\":\"{{aliciHesapNo}}\",\"amount\":100.0}" },
+        "url": { "raw": "{{baseUrl}}/api/transactions/transfer", "host": ["{{baseUrl}}"], "path": ["api", "transactions", "transfer"] }
       }
     },
     {
       "name": "8. Faiz Uygula (Interest)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/interest",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "interest"
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK donmeli', function () { pm.response.to.have.status(200); });",
+            "pm.test('R-8.3: Bakiye 1002.50 olmali', function () {",
+            "  pm.expect(pm.response.json().balance).to.be.closeTo(1002.5, 0.001);",
+            "});"
           ]
         }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/interest", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "interest"] }
       }
     },
     {
       "name": "9. Islem Gecmisi (Transactions)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve islemler listelenmeli', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().length).to.be.above(0);",
+            "});"
+          ]
+        }
+      }],
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/transactions",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "transactions"
-          ]
-        }
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/transactions", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "transactions"] }
       }
     },
     {
-      "name": "10. Hesaplar Arasi Transfer",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"fromAccount\": \"{{hesapNo}}\",\n  \"toAccount\": \"{{aliciHesapNo}}\",\n  \"amount\": 100.0\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/transactions/transfer",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "transactions",
-            "transfer"
+      "name": "10. Hesabi Dondur (Freeze)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve durum FROZEN olmali', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().status).to.eql('FROZEN');",
+            "});"
           ]
         }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/freeze", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "freeze"] }
       }
     },
     {
-      "name": "11. Hesabi Kapat (Close)",
+      "name": "11. Hatali: Dondurulmus Hesaba Para Yatirma (409)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('409 Conflict donmeli', function () { pm.response.to.have.status(409); });"
+          ]
+        }
+      }],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "User-Agent",
-            "value": "Mozilla/5.0"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
         ],
-        "url": {
-          "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/close",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "accounts",
-            "{{hesapNo}}",
-            "close"
+        "body": { "mode": "raw", "raw": "{\"amount\":50.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "deposit"] }
+      }
+    },
+    {
+      "name": "12. Dondurmayi Kaldir (Unfreeze)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve durum ACTIVE olmali', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().status).to.eql('ACTIVE');",
+            "});"
           ]
         }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/unfreeze", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "unfreeze"] }
+      }
+    },
+    {
+      "name": "13. Hatali: Limit Asimi Para Yatirma (422)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('422 Unprocessable Entity donmeli', function () { pm.response.to.have.status(422); });"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"amount\":15000.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "deposit"] }
+      }
+    },
+    {
+      "name": "14. Hatali: Negatif Tutar Para Yatirma (400)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('400 Bad Request donmeli', function () { pm.response.to.have.status(400); });"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"amount\":-50.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{hesapNo}}", "deposit"] }
+      }
+    },
+    {
+      "name": "15. Hatali: Olmayan Hesap Islem Gecmisi (404)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('404 Not Found donmeli', function () { pm.response.to.have.status(404); });"
+          ]
+        }
+      }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/9999999999/transactions", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "9999999999", "transactions"] }
+      }
+    },
+    {
+      "name": "16. Sifir Bakiyeli Hesap Ac (Kapatma Icin)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('201 Created donmeli', function () { pm.response.to.have.status(201); });",
+            "const r = pm.response.json();",
+            "pm.environment.set('sifirHesapNo', r.accountNumber);",
+            "pm.collectionVariables.set('sifirHesapNo', r.accountNumber);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "User-Agent", "value": "Mozilla/5.0" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"ownerName\":\"Kapatilacak Hesap\",\"accountType\":\"STANDARD\",\"initialBalance\":0.0}" },
+        "url": { "raw": "{{baseUrl}}/api/accounts", "host": ["{{baseUrl}}"], "path": ["api", "accounts"] }
+      }
+    },
+    {
+      "name": "17. Hesabi Kapat (Close)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('200 OK ve durum CLOSED olmali', function () {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().status).to.eql('CLOSED');",
+            "});"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "User-Agent", "value": "Mozilla/5.0" }],
+        "url": { "raw": "{{baseUrl}}/api/accounts/{{sifirHesapNo}}/close", "host": ["{{baseUrl}}"], "path": ["api", "accounts", "{{sifirHesapNo}}", "close"] }
       }
     }
   ]
