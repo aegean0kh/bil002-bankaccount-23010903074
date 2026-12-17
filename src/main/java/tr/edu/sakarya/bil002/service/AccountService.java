@@ -187,24 +187,7 @@ public class AccountService {
     @Transactional(readOnly = true)
     public AccountSummary getAccountSummary(String accountNumber) {
         Account account = getAccount(accountNumber);
-        List<Transaction> history = transactionService.getHistory(accountNumber);
-
-        double deposited = 0.0;
-        double withdrawn = 0.0;
-        for (Transaction tx : history) {
-            if (tx.getType() == TransactionType.DEPOSIT) {
-                deposited += tx.getAmount();
-            } else if (tx.getType() == TransactionType.WITHDRAWAL) {
-                withdrawn += tx.getAmount();
-            }
-        }
-
-        return new AccountSummary(
-                account.getAccountNumber(),
-                account.getBalance(),
-                deposited,
-                withdrawn,
-                history.size());
+        return transactionService.buildAccountSummary(account);
     }
 
     private void requireActive(Account account) {
