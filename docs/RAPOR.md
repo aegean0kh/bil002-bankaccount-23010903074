@@ -150,6 +150,16 @@ Testler Apache JMeter `5.6.3` kullanılarak canlı servis (`https://lab.mykucukk
 ![GitHub Actions Pipeline](img/github-actions.png)
 
 ---
+---
+
+## 9. Canlı Servis Testleri
+
+Canlı ortam adresi `https://lab.mykucukkara.com/s/677f33f591daf02f166a/api` üzerinden aktif hesaplar (`8537171186` — ID `1`, `1000.0` TL başlangıç; `7538544915` — ID `2`, `1000.0` TL başlangıç) ile API kabul ve eşzamanlılık doğrulamaları gerçekleştirilmiştir.
+
+- **Hesap Sorgulama ve Oluşturma (`GET /accounts`, `GET /accounts/{no}`, `POST /accounts`):** Aktif hesapların ve güncel bakiyelerinin (`8537171186` ve `7538544915`) JSON olarak döndüğü teyit edilmiştir.
+- **Para Yatırma (`POST /accounts/7538544915/deposit`):** Tekil ve JMeter eşzamanlı (`50` kullanıcı × `2` döngü = `100` istek) testlerde `200 OK` yanıtı alınmış, ancak `1000.0 + 1000.0 = 2000.0` TL beklenirken `1660.0` TL gerçekleşerek `340.0` TL yarış durumu (race condition) kaybı gözlemlenmiştir.
+- **Para Transferi (`POST /transactions/transfer`):** `{"fromAccount":"8537171186","toAccount":"7538544915","amount":10.0}` isteği tekil çağrıda `200 OK` (`"Transfer başarılı"`) dönmüş; `20` kullanıcı × `2` döngü (`40` istek) eşzamanlı testte toplam bakiye `2660.0` TL olarak korunmuş (`8537171186`: `630.0` TL, `7538544915`: `2030.0` TL), her iki hesapta da `30.0` TL'lik eşzamanlı güncelleme kaybı tespit edilmiştir.
+- **JMeter ve Postman Çıktıları:** `performans/bankaccount-yuk-testi.jmx`, `performans/bankaccount-transfer-testi.jmx`, `performans/sonuclar/sonuc.csv`, `performans/sonuclar/transfer-sonuc.csv`, `performans/sonuclar/html-rapor` ve `docs/postman/bankaccount.postman_collection.json` artefaktları oluşturulmuştur.
 
 ## 10. Sonuç ve Değerlendirme
 
