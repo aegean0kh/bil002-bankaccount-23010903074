@@ -144,7 +144,7 @@ Bu rapor BYS üzerinden tek PDF olarak teslim edilir (son tarih: 18 Aralık 2026
 
 ## 5. BDD Senaryoları
 
-Örnek dosya (`ornek_senaryo.feature`) hariç 5 ayrı `.feature` dosyası hazırlanmıştır (toplam 6 dosya, 14 senaryo). `para_cekme.feature` dosyasında `Scenario Outline` + `Examples` ile veri güdümlü senaryolar tanımlanmış; kasıtlı kusur yakalayan 2 senaryo `@hata` etiketi ile işaretlenmiştir.
+Örnek dosya (`ornek_senaryo.feature`) hariç 5 ayrı `.feature` dosyası hazırlanmıştır (toplam 6 dosya, 15 senaryo). `para_cekme.feature` dosyasında `Scenario Outline` + `Examples` ile veri güdümlü senaryolar tanımlanmış; kasıtlı kusur yakalayan 2 senaryo `@hata` etiketi ile işaretlenmiştir.
 
 | Feature Dosyası | Senaryo Sayısı | Açıklama | Sonuç |
 | :--- | :--- | :--- | :--- |
